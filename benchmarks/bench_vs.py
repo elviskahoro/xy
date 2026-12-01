@@ -250,16 +250,12 @@ def _stop_process_tree(process) -> None:
         return
     try:
         os.killpg(process.pid, signal.SIGTERM)
-    except ProcessLookupError:
-        pass
-    except OSError:
+    except OSError:  # incl. ProcessLookupError: group not created yet
         process.terminate()
     process.join(timeout=0.25)
     if process.is_alive():
         try:
             os.killpg(process.pid, signal.SIGKILL)
-        except ProcessLookupError:
-            pass
         except OSError:
             process.kill()
         process.join()
