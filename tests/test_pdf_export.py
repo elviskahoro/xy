@@ -5,6 +5,7 @@ as axial shadings), the closed-subset drift guard, and determinism."""
 from __future__ import annotations
 
 import base64
+import os
 import re
 import shutil
 import struct
@@ -216,6 +217,8 @@ def test_round_trip_via_external_oracle(tmp_path: Path) -> None:
         )
         assert proc.returncode == 0, proc.stdout + proc.stderr
         assert list(tmp_path.glob("page*.png"))
+    elif os.environ.get("XY_REQUIRE_PDF_ORACLE"):
+        pytest.fail("XY_REQUIRE_PDF_ORACLE is set but no PDF oracle (qpdf) is on PATH")
     else:
         pytest.skip("no external PDF oracle (qpdf/mutool/pdftoppm) on PATH")
 

@@ -120,6 +120,12 @@ INSTALL_CHROMIUM = (
 )
 
 
+INSTALL_QPDF = (
+    "apt-get update -qq >/dev/null && "
+    "apt-get install -y -qq --no-install-recommends qpdf >/dev/null"
+)
+
+
 def with_chromium(ctr: dagger.Container) -> dagger.Container:
     return ctr.with_exec(["sh", "-c", INSTALL_CHROMIUM]).with_exec(
         [
@@ -181,7 +187,10 @@ PYTEST = (
 def test() -> dagger.Container:
     return (
         with_chromium(git_indexed(synced()))
+        # qpdf is the external oracle for tests/test_pdf_export.py.
+        .with_exec(["sh", "-c", INSTALL_QPDF])
         .with_env_variable("XY_REQUIRE_BROWSER", "1")
+        .with_env_variable("XY_REQUIRE_PDF_ORACLE", "1")
         .with_exec(["bash", "-o", "pipefail", "-c", PYTEST])
     )
 
