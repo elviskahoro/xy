@@ -438,6 +438,9 @@ jobs:
         timeout-minutes: 5
         uses: ./.github/actions/setup-ci-chromium
 
+      - name: Install qpdf (external PDF oracle)
+        run: sudo apt-get update && sudo apt-get install --no-install-recommends -y qpdf
+
       - name: Python tests (native core)
         # Point PNG-export tests at the Playwright Chromium (not on PATH) so the
         # full Figure.to_png path runs here rather than skipping.
@@ -447,6 +450,7 @@ jobs:
           # defect: fail rather than skip, so the browser layer cannot pass by
           # absence. (A crash or non-zero exit already fails unconditionally.)
           export XY_REQUIRE_BROWSER=1
+          export XY_REQUIRE_PDF_ORACLE=1
           .venv/bin/pytest -q
 
   browser_smokes:
